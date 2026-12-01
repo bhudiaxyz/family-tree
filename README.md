@@ -1,6 +1,6 @@
 # Family Tree
 
-An interactive 3D family tree that runs in the browser. Each person is a sphere coloured by house, marriages and parentage are links, and every generation sits on its own row. Orbit, zoom and pan around the tree, or flatten it to 2D, then search, trace lines of descent and ask how any two people are related.
+A browser-based interactive 3D/2D family tree exploration and visualization tool. Each person is a sphere coloured by house, marriages and parentage are links, and every generation sits on its own row. Orbit, zoom and pan around the tree, or flatten it to 2D, then search, trace lines of descent and ask how any two people are related.
 
 ## Sagas
 
@@ -42,7 +42,7 @@ The ten fiction sagas were written from memory and reviewed against fan wikis th
 - **Share a view.** The address bar tracks the saga, person, relationship, house, and 2D/3D, so any view can be bookmarked or shared.
 - **Runs on most devices.** Desktops, tablets and phones from about 2018 onwards, by mouse, keyboard or touch. Quality adjusts to the device's graphics, every feature works everywhere, and it redraws rarely when idle to save battery.
 
-Press `?` in the app for the keyboard shortcuts. [DESIGN.md](DESIGN.md) has everything else: the full controls reference, getting started and building, the data format and adding a saga, and how the app works inside.
+Press `?` in the app for the keyboard shortcuts. [CONTRIBUTING.md](CONTRIBUTING.md) has everything else: the full controls reference, getting started and building, the data format and adding a saga, and how the app works inside.
 
 ## Licence
 

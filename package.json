@@ -2,6 +2,7 @@
     "name": "family-tree",
     "private": true,
     "version": "0.1.0",
+    "description": "A browser-based interactive 3D/2D family tree exploration and visualization tool.",
     "type": "module",
     "scripts": {
         "dev": "vite",

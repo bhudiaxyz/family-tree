@@ -49,29 +49,24 @@ for (const { id } of index) {
             covers: saga.covers as string,
         },
         notes: all("SELECT note FROM saga_note WHERE saga_id = ? ORDER BY position", id).map((r) => r.note as string),
-        houses: all("SELECT name, color FROM house WHERE saga_id = ? ORDER BY rowid", id) as SagaRecord["houses"],
+        houses: all("SELECT name, color FROM house WHERE saga_id = ? ORDER BY position", id) as SagaRecord["houses"],
         // born is NULL where not recorded; the JSON leaves the field out then.
-        people: all("SELECT id, name, house, sex, born FROM person WHERE saga_id = ? ORDER BY rowid", id).map(
+        people: all("SELECT id, name, house, sex, born FROM person WHERE saga_id = ? ORDER BY position", id).map(
             ({ born, ...p }) => ({ ...p, ...(born === null ? {} : { born }) })
         ) as SagaRecord["people"],
-        families: all("SELECT id, adoptive FROM family WHERE saga_id = ? ORDER BY rowid", id).map((r) => ({
+        families: all("SELECT id, adoptive FROM family WHERE saga_id = ? ORDER BY position", id).map((r) => ({
             id: r.id as string,
             adoptive: r.adoptive === 1,
         })),
         members: all(
-            "SELECT family_id AS family, person_id AS person, role FROM family_member WHERE saga_id = ? ORDER BY rowid",
+            "SELECT family_id AS family, person_id AS person, role FROM family_member WHERE saga_id = ? ORDER BY position",
             id
         ) as SagaRecord["members"],
     };
-    // The seed groups people by house for readability, so their row order differs from the JSON; compare them as a
-    // set (sorted by id). Everything else keeps its order, which matters for notes and the drop-down position.
-    const byId = (ps: SagaRecord["people"]) => [...ps].sort((a, b) => a.id.localeCompare(b.id));
-    assert.deepEqual(byId(rebuilt.people), byId(s.people), `${id}: people differ from ${id}.json`);
-    assert.deepEqual(
-        { ...rebuilt, people: [] },
-        { ...s, people: [] },
-        `${id}: database round-trip differs from ${id}.json`
-    );
+    // Every table is read ORDER BY position, and must come back in exactly the file's order (the seed inserts people
+    // grouped by house for readability, so insertion order alone would not reproduce it).
+    assert.deepEqual(rebuilt.people, s.people, `${id}: people differ from ${id}.json (or come back in another order)`);
+    assert.deepEqual(rebuilt, s, `${id}: database round-trip differs from ${id}.json`);
     console.log(`ok  ${s.title}: round-trips (${s.people.length} people, ${s.members.length} member rows)`);
 }
 

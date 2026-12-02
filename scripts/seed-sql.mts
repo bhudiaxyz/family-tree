@@ -135,14 +135,16 @@ sagas.forEach((s, position) => {
     out.push(
         ...insert(
             "house",
-            ["saga_id", "name", "color"],
-            s.houses.map((h) => [id, q(h.name), q(h.color)])
+            ["saga_id", "name", "color", "position"],
+            s.houses.map((h, i) => [id, q(h.name), q(h.color), String(i)])
         )
     );
 
     // People, grouped by house in house order, each group with its own heading comment.
     out.push(...section("People", `${s.people.length}, grouped by house`));
-    const cols = ["saga_id", "id", "name", "house", "sex", "born"];
+    const cols = ["saga_id", "id", "name", "house", "sex", "born", "position"];
+    const personAt = new Map(s.people.map((p, i) => [p.id, i])); // file order, kept in `position`
+    const memberAt = new Map(s.members.map((m, i) => [m, i]));
     for (const h of s.houses) {
         const members = s.people.filter((p) => p.house === h.name);
         if (!members.length) continue;
@@ -151,29 +153,43 @@ sagas.forEach((s, position) => {
             ...insert(
                 "person",
                 cols,
-                members.map((p) => [id, q(p.id), q(p.name), q(p.house), q(p.sex), p.born ? q(p.born) : "NULL"])
+                members.map((p) => [
+                    id,
+                    q(p.id),
+                    q(p.name),
+                    q(p.house),
+                    q(p.sex),
+                    p.born ? q(p.born) : "NULL",
+                    String(personAt.get(p.id)),
+                ])
             )
         );
     }
 
     // Families: one block each, headed by a readable summary, family row then its member rows.
     out.push(...section("Families", `${s.families.length}, each followed by its members`));
-    for (const f of s.families) {
+    s.families.forEach((f, position) => {
         const rows = s.members.filter((m) => m.family === f.id);
         const parents = rows.filter((m) => m.role === "parent").map((m) => name(m.person));
         const kids = rows.filter((m) => m.role === "child").map((m) => name(m.person));
         const who = parents.length ? parents.join(" + ") : "(parents unknown)";
         const summary = kids.length ? `${who} → ${kids.join(", ")}` : `${who} (no children)`;
         out.push(`-- ${f.id}: ${c(summary)}${f.adoptive ? "   [adoptive]" : ""}`);
-        out.push(...insert("family", ["saga_id", "id", "adoptive"], [[id, q(f.id), bool(f.adoptive)]]));
+        out.push(
+            ...insert(
+                "family",
+                ["saga_id", "id", "adoptive", "position"],
+                [[id, q(f.id), bool(f.adoptive), String(position)]]
+            )
+        );
         out.push(
             ...insert(
                 "family_member",
-                ["saga_id", "family_id", "person_id", "role"],
-                rows.map((m) => [id, q(m.family), q(m.person), q(m.role)])
+                ["saga_id", "family_id", "person_id", "role", "position"],
+                rows.map((m) => [id, q(m.family), q(m.person), q(m.role), String(memberAt.get(m))])
             )
         );
-    }
+    });
 });
 
 out.push("", "", rule("="), `-- End of seed: ${sagas.length} sagas.`, rule("="), "COMMIT;", "");

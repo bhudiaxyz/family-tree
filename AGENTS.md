@@ -30,7 +30,8 @@ Instructions for coding agents working in this repository. Explicit user instruc
 
 - Read the files the user names first, then expand only as far as needed (callers, consumers, the related test). Use `rg` and targeted globs; skip `node_modules`, `dist`, `db/seed.sql` and lockfiles.
 - Make the smallest change that fully solves the task. No unrelated refactors, cleanup, dependency changes or formatting.
-- Follow existing conventions and reuse existing helpers (`approach`, `endId`, `el`, `$`, `fold`, `searchPeople`, `relate`, `bornYear`) before adding new ones. Avoid abstractions for a single use, and avoid splitting code into many tiny files.
+- Follow existing conventions and reuse existing helpers (`approach`, `easeStep`, `endId`, `el`, `$`, `fold`, `searchPeople`, `relate`, `bornYear`) before adding new ones. Avoid abstractions for a single use, and avoid splitting code into many tiny files.
+- A number two files depend on has one home, exported from the lowest layer that uses it, and the others import it (`GEN_GAP` and `NAME_Y` in `graph/core.ts`, `GROUP_SPACE` in `tree/row-order.ts`, `FADED` in `graph/highlight.ts`, `NAME_LINE` in `render/labels.ts`). Don't copy the value into a second constant.
 - No `any`, `@ts-ignore` or loosened compiler settings to make code compile. Use non-null assertions only where the invariant is real.
 - Browser code: no Node-only APIs. Free per-object materials, geometries and label textures when a tree is replaced (`disposeObject`). Avoid allocation and DOM queries in the frame loop; the idle throttle in `main.ts` depends on nothing moving when nothing changes.
 - Keep accessibility: focus indicators, labels, keyboard shortcuts (help dialog in `index.html` and `ui/input.ts` stay in step), native `<dialog>`s, and `prefers-reduced-motion` (camera moves jump to their end).

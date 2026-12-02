@@ -17,6 +17,9 @@ const DISPLAY_FONT = '"Roboto Condensed", "Arial Narrow", Arial, sans-serif';
 
 const BODY_FONT = 'Roboto, "Helvetica Neue", Arial, sans-serif';
 
+/** World units per line of a name label (a name is two lines; camera.ts frames by it). */
+export const NAME_LINE = 4;
+
 /**
  * Resolves once the web fonts are ready, or after 3 s if the font CDN is slow or blocked (labels then use the
  * fallback fonts). SpriteText rasterises to a canvas once, so no label may be built before this resolves.
@@ -37,7 +40,7 @@ const badgeTextures = new Map<string, THREE.CanvasTexture>();
  * Half as wide as one line, so neighbours in a row collide far less and every name can stay readable.
  */
 export function nameLabel(text: string): SpriteText {
-    const s = new SpriteText(text.replace(/\s+(\S+)$/, "\n$1"), 4, palette().labels.name);
+    const s = new SpriteText(text.replace(/\s+(\S+)$/, "\n$1"), NAME_LINE, palette().labels.name);
     s.fontFace = DISPLAY_FONT;
     s.fontWeight = "700";
     return s;

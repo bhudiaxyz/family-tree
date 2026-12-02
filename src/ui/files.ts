@@ -89,7 +89,11 @@ async function importFile(file: File) {
             const n = Object.keys(t.people).length;
             return notify(`Opened ${t.title}: ${n} ${n === 1 ? "person" : "people"} from ${file.name}.`);
         }
-        const { tree: t, warnings } = parseGedcom(await file.text(), file.name.replace(/\.(ged|gedcom)$/i, ""));
+        const { tree: t, warnings } = parseGedcom(
+            await file.text(),
+            file.name.replace(/\.(ged|gedcom)$/i, ""),
+            palette().importHouses
+        );
         showImported(t);
         const n = Object.keys(t.people).length;
         notify(

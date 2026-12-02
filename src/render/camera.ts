@@ -11,7 +11,8 @@
 
 import * as THREE from "three";
 import { camera, controls } from "./scene.ts";
-import { drawnZ } from "../graph/graph.ts";
+import { drawnZ, GEN_GAP } from "../graph/graph.ts";
+import { NAME_LINE } from "./labels.ts";
 
 type Pos = { x?: number; y?: number; z?: number };
 type Bbox = { x: [number, number]; y: [number, number]; z: [number, number] };
@@ -52,8 +53,7 @@ const center = new THREE.Vector3();
 const goal = new THREE.Vector3();
 const offset = new THREE.Vector3();
 const TALL = 2; // a tree needing over twice the distance for its height as for its width counts as tall...
-const TALL_MIN_H = 660; // ...and is then framed at least this high (six rows of 110), from its top
-const NAME_LINE = 4; // world units per line of a name label (labels.ts)
+const TALL_MIN_H = 6 * GEN_GAP; // ...and is then framed at least six rows high, from its top
 const FIRST_NAME_PX = 10; // a saga's first view is never so far out that a name line is under this many px
 const offsetDir = new THREE.Vector3();
 const FLY_SECONDS = 1;

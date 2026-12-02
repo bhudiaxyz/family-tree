@@ -17,7 +17,7 @@ import { flyTo } from "../render/camera.ts";
 import type { Tree } from "../data/schema.ts";
 import type { SiblingMode } from "../tree/generations.ts";
 import { cousinsOf, descendantsOf, type LineRole, lineageRoles, siblingsOf } from "../tree/family.ts";
-import { highlight, nodeById, setFolded } from "../graph/graph.ts";
+import { FADED, highlight, nodeById, setFolded } from "../graph/graph.ts";
 import { relate } from "../tree/relationship.ts";
 import { attachSuggestions } from "./suggest.ts";
 
@@ -32,9 +32,6 @@ export const relatePanel = $("relate");
 export const relA = $<HTMLInputElement>("rel-a");
 export const relB = $<HTMLInputElement>("rel-b");
 export const btnRelate = $("btn-relate");
-
-/** How far a selection, house or group fades everything else (the default dim, for hovering, is 12%). */
-const FADED = 0.06;
 
 export const IMPORTED = "imported"; // saga id used in the URL / GUI for a GEDCOM file loaded from disk
 

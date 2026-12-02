@@ -16,7 +16,7 @@ import type { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import type { LineRole } from "../tree/family.ts";
 import { palette } from "../render/palettes.ts";
 import { boundLinks, boundNodes, graph } from "./core.ts";
-import { approach, endId, type Link } from "./graph-types.ts";
+import { approach, easeStep, endId, type Link } from "./graph-types.ts";
 import { LINK_OPACITY, LINK_PX } from "./links.ts";
 import { siblingLabels, siblingMat, siblingPairs, siblings } from "./siblings.ts";
 
@@ -36,6 +36,8 @@ export type HighlightOptions = {
 };
 
 const DIM = 0.12; // opacity of everything outside a highlighted line
+/** The further dim a selection, house or group fades the rest to (ui/state.ts); names.ts keeps names legible at it. */
+export const FADED = 0.06;
 const HIDDEN = 0; // ...or, in focus mode, nothing at all
 const FADE_RATE = 10; // highlight fades converge at this rate per second (≈ 0.3 s to settle)
 const DISTANCE_FADE = 0.12; // each generation away from the centre person is this much fainter...
@@ -188,7 +190,7 @@ function setTarget(obj: THREE.Object3D | undefined, dim: number) {
 export function stepFades(dt: number): void {
     if (settled) return;
     moved = false;
-    const k = 1 - Math.exp(-FADE_RATE * dt);
+    const k = easeStep(FADE_RATE, dt);
     const fadeObject = (root: THREE.Object3D | undefined) =>
         root?.traverse((o) => {
             o.userData.dim = ease((o.userData.dim ?? 1) as number, (o.userData.dimTarget ?? 1) as number, k);

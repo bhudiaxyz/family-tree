@@ -136,7 +136,7 @@ export async function listSagas(): Promise<SagaIndexEntry[]> {
     const list = await source.listSagas();
     // For DevTools: which source the deployed site actually reads (the URL is already public in the bundle).
     console.info(
-        `Family Tree: ${list.length} sagas from ${source === staticSource ? `static files (${base})` : `Supabase (${supabaseUrl})`}`
+        `Family Tree: ${list.length} sagas from ${source === staticSource ? `static files` : `Supabase`}`
     );
     return list;
 }

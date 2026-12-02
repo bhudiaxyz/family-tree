@@ -14,8 +14,8 @@ import * as THREE from "three";
 import SpriteText from "three-spritetext";
 import { quality } from "../render/device.ts";
 import { boundLinks, boundNodes, layoutRunning, NAME_Y, nameOf, TAG_Y } from "./core.ts";
-import { approach } from "./graph-types.ts";
-import { fadesSettled, focus } from "./highlight.ts";
+import { approach, easeStep } from "./graph-types.ts";
+import { FADED, fadesSettled, focus } from "./highlight.ts";
 import { siblingLabels } from "./siblings.ts";
 
 type Box = {
@@ -48,14 +48,11 @@ const tmp = new THREE.Vector3();
 const lastCam = new THREE.Vector3(Infinity, 0, 0);
 
 const MIN_LABEL_PX = 7; // relationship labels shorter than this on screen fade out (fully under 5 px)
-const TAN_HALF_FOV = Math.tan(THREE.MathUtils.degToRad(50) / 2); // scene.ts's camera is 50°
 
 // Names are always shown for anyone on screen: a person faded behind a highlight keeps their name at NAME_FLOOR
 // (other text fades with textDim), scaled down smoothly to nothing only as the person is hidden altogether (focus
-// mode, a collapsed branch), so they never pop.
+// mode, a collapsed branch), so they never pop. The floor is full from highlight.ts's FADED dim up.
 const NAME_FLOOR = 0.35;
-
-const FADED = 0.06; // the dim a selection fades the rest to (ui/state.ts); the floor is full from here up
 const NEAR_FROM = 60; // world units from the camera: a faded name's floor is smallest (FLOOR_NEAR) here...
 const NEAR_TO = 240; // ...and full from here
 const FLOOR_NEAR = 0.3;
@@ -73,6 +70,7 @@ const COLLIDED = 0.4; // strength of a name overlapped by a more important one
 const MIN_NAME_PX = 20; // a lit name (two lines) is grown to at least this many px tall, if it has room...
 const MAX_GROW = 2.5; // ...but never past this many times its own size
 const CELL = 96; // px; about the width of a typical name at the whole-tree zoom
+const NAME_RATE = 12; // name size and opacity ease at this rate per second (≈ 0.25 s)
 let declutterAt = 0;
 const nameShown = new WeakMap<SpriteText, number>(); // target strength per name (1 or COLLIDED)
 const p = new THREE.Vector3();
@@ -89,9 +87,10 @@ let foldBadges = new Map<string, string>();
 // takes a 12% dim to ~1.5% and a 6% one to ~0.4%. Within a line (dims of 0.55–1 by distance) labels stay readable.
 const textDim = (dim: number) => (dim < 0.5 ? dim * dim : dim);
 
-export function fadeLabels(camera: THREE.Camera): void {
+export function fadeLabels(camera: THREE.PerspectiveCamera): void {
     if (!layoutRunning && fadesSettled() && camera.position.equals(lastCam)) return;
     lastCam.copy(camera.position);
+    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
     const fade = (s: SpriteText) => {
         const dim = (s.userData.dim ?? 1) as number;
         // The world matrix was updated by last frame's render; reading it avoids getWorldPosition(), which walks up and
@@ -100,7 +99,7 @@ export function fadeLabels(camera: THREE.Camera): void {
         const near = focus !== null && dim === 1 ? 1 : (LABEL_FAR - d) / (LABEL_FAR - LABEL_NEAR);
         s.material.transparent = true;
         // Too small to read (under ~5 px tall, e.g. "son" at the whole-tree zoom) is only a smudge: fade it out by 7 px.
-        const px = (s.scale.y * innerHeight) / (2 * d * TAN_HALF_FOV);
+        const px = (s.scale.y * innerHeight) / (2 * d * tanHalfFov);
         const readable = THREE.MathUtils.smoothstep(px, MIN_LABEL_PX - 2, MIN_LABEL_PX);
         s.material.opacity = textDim(dim) * THREE.MathUtils.clamp(near, 0, 1) * readable;
         s.visible = s.material.opacity > 0.02;
@@ -178,7 +177,7 @@ export function declutter(camera: THREE.PerspectiveCamera, viewW: number, viewH:
 }
 
 export function stepNames(dt: number): void {
-    const k = 1 - Math.exp(-12 * dt);
+    const k = easeStep(NAME_RATE, dt);
     for (const n of boundNodes()) {
         const s = nameOf(n);
         if (!s) continue;

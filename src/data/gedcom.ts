@@ -6,9 +6,9 @@
 // scripts/gedcom.test.mts.
 // Notes: malformed lines are skipped and problems become warnings, not failures; a file with no INDI throws. Unknown
 // sex becomes "m" (the app needs m/f for labels) and is warned about. Adoption is read from CHIL PEDI / _FREL / _MREL
-// and also from PEDI on an individual's FAMC. House colours come from palette().importHouses (palettes.ts).
+// and also from PEDI on an individual's FAMC. House colours are handed in by the caller (palette().importHouses in
+// render/palettes.ts), so this layer needs nothing from render/.
 
-import { palette } from "../render/palettes.ts";
 import type { Tree } from "./schema.ts";
 
 type Line = { level: number; xref?: string; tag: string; value: string };
@@ -90,7 +90,8 @@ export function isoDate(value: string): string | null {
 }
 
 /** Parse GEDCOM text into a Tree. Throws only if there are no individuals at all. */
-export function parseGedcom(text: string, title = "Imported family"): GedcomResult {
+/** `colours` go to the houses (surnames, alphabetically); past the end of the list, golden-angle hues are made up. */
+export function parseGedcom(text: string, title = "Imported family", colours: readonly string[] = []): GedcomResult {
     const records = toRecords(parseLines(text));
     const warnings: string[] = [];
     const people: Tree["people"] = {};
@@ -159,8 +160,7 @@ export function parseGedcom(text: string, title = "Imported family"): GedcomResu
 
     const kept = families.filter((f) => !emptied.has(f) && (f.parents.length || f.children.length));
     const surnames = [...new Set(Object.values(people).map((p) => p.house))].sort();
-    const colours = palette().importHouses; // palettes.ts: the colour set handed out to imported surnames
-    // Past the palette's list, step round the colour wheel by the golden angle (≈137.5°), so every further house still
+    // Past the list, step round the colour wheel by the golden angle (≈137.5°), so every further house still
     // gets a colour of its own instead of repeating one (a large Tudor-style file has dozens of surnames).
     const colourFor = (i: number) =>
         i < colours.length ? colours[i] : `hsl(${Math.round((i * 137.508) % 360)}, 55%, ${i % 2 ? 48 : 60}%)`;

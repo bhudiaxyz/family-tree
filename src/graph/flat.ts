@@ -4,18 +4,19 @@
 // spheres stay round; draws links as right-angled family-tree connectors while flat, unless setRightAngles(false)
 // asks for straight ones, and hides the links' travelling dots then (they'd run along the straight line, off the
 // connector). drawnZ() gives a node's on-screen z.
-// Usage: graph.ts re-exports setFlat, setRightAngles and drawnZ and calls stepFlat() each frame; ui/sagas.ts and
-// ui/menu.ts switch 2D and Right-angles.
+// Usage: graph.ts re-exports setFlat, setRightAngles and drawnZ and calls stepFlat() each frame; ui/sagas.ts switches
+// 2D and Right-angles.
 // Notes: the scale is 1e-3, not 0, because singular matrices break raycasting and normals. Node data keeps the
 // simulation's z; use drawnZ() for the on-screen z. Switching re-places the links directly (core.ts setElbowLinks)
 // with no layout restart: the row forces (forces.ts) run in 2D and 3D alike, so nothing the layout depends on changes.
 
 import { boundLinks, boundNodes, graph, setElbowLinks } from "./core.ts";
-import { approach } from "./graph-types.ts";
+import { approach, easeStep } from "./graph-types.ts";
 
 // Each node's object is counter-scaled so spheres stay round; links, sibling lines and guides simply flatten. Not
 // exactly 0, which would make the matrices singular (raycasting and normals invert them).
 const FLAT = 1e-3;
+const FLAT_RATE = 5; // the 2D/3D switch eases at this rate per second (≈ 0.6 s)
 
 let flatTarget = 1;
 let rightAngles = true;
@@ -39,7 +40,7 @@ export const drawnZ = (z: number) => z * graph.scale.z;
 
 export function stepFlat(dt: number): void {
     const s = graph.scale.z;
-    const next = Math.abs(s - flatTarget) < 1e-3 ? flatTarget : approach(s, flatTarget, 1 - Math.exp(-5 * dt));
+    const next = Math.abs(s - flatTarget) < FLAT ? flatTarget : approach(s, flatTarget, easeStep(FLAT_RATE, dt));
     graph.scale.z = next;
     // Every frame, not just while easing: a saga loaded in 2D builds fresh node objects at scale 1.
     for (const n of boundNodes()) n.__threeObj?.scale.setZ(1 / next);

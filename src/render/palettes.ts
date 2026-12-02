@@ -3,7 +3,7 @@
 // What it does: defines the Palette type, DEFAULT_PALETTE, per-saga overrides (SAGA_PALETTES, currently empty) and the
 // active palette. paletteFor(sagaId) merges a saga's overrides over the default; usePalette() makes one active.
 // Usage: everything that draws in 3D calls palette(); ui/sagas.ts calls usePalette(paletteFor(...)) when a saga loads;
-// scene.ts, labels.ts, nebula.ts and data/gedcom.ts (importHouses) read it. Nothing else hardcodes a 3D colour.
+// scene.ts, labels.ts, nebula.ts and ui/files.ts (importHouses, handed to data/gedcom.ts) read it. Nothing else hardcodes a 3D colour.
 // Notes: colours are baked into materials, labels and the nebula when those are built, so a palette change only affects
 // what is built next. The HTML UI colours are CSS variables in src/style.css, not here; where they must agree (gold
 // accent, ink colour) the field comment names the CSS variable. House colours live in each saga's data file.

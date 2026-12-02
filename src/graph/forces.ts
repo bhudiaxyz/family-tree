@@ -13,6 +13,7 @@
 // correction, not a velocity kick: kicks built up momentum against the pulls and made the layout shimmy as it settled.
 // Widths come from the name sprites (graph/names.ts keeps their resting size in userData.baseScale).
 
+import { GROUP_SPACE } from "../tree/row-order.ts";
 import { graph, nameOf } from "./core.ts";
 import { type SimNode } from "./graph-types.ts";
 
@@ -21,7 +22,7 @@ import { type SimNode } from "./graph-types.ts";
 // longer touch, with extra space between couple groups (gapBetween).
 // Widths are the name sprites' own (at their resting size, before names.ts grows any); before a person's objects are
 // built, a character-count estimate stands in.
-const NAME_CHAR_W = 2; // world units per character of a name label (4 units tall, condensed bold)
+const NAME_CHAR_W = 2; // world units per character of a name label (labels.ts NAME_LINE, 4 units, tall; condensed bold)
 
 const SPREAD_SHARE = 0.4; // of an overlap, moved by each of the two names per tick
 
@@ -30,8 +31,7 @@ const SPREAD_SHARE = 0.4; // of an overlap, moved by each of the two names per t
 // (Arthur and Molly packed against Druella and Cygnus, with their lines crossing). Unmarried siblings stay close.
 // Likewise brothers and sisters stay close, and the space goes between groups: anyone beside someone who is neither
 // their partner nor their sibling keeps GROUP_SPACE more clearance, so each couple and each set of siblings reads as
-// its own group.
-const GROUP_SPACE = 45; // wide: each family cluster stands clearly apart from its neighbours
+// its own group. GROUP_SPACE is shared with tree/row-order.ts, which seeds the rows with the same spacing.
 
 // Siblings are pulled sideways towards their family's centre (in 2D and 3D), so brothers and sisters sit side by side
 // rather than interleaved with cousins. spreadRows keeps them from overlapping, so they pack into a tight cluster.
@@ -65,7 +65,7 @@ let unions: { union: SimNode & { vz?: number }; parents: SimNode[] }[] = [];
 
 // Clearance between neighbouring names: the same in 2D and 3D (leaving room for right-angled drop lines), so switching
 // changes nothing the layout depends on and needs no restart.
-const rowGap = () => 12;
+const ROW_GAP = 12;
 
 const halfWidth = (n: SimNode) => {
     const s = nameOf(n);
@@ -74,7 +74,7 @@ const halfWidth = (n: SimNode) => {
 };
 
 const gapBetween = (a: SimNode, b: SimNode) =>
-    rowGap() + (partners.has(pairKey(a, b)) || siblingPairs.has(pairKey(a, b)) ? 0 : GROUP_SPACE);
+    ROW_GAP + (partners.has(pairKey(a, b)) || siblingPairs.has(pairKey(a, b)) ? 0 : GROUP_SPACE);
 
 function spreadRows() {
     let nodes: SimNode[] = [];
@@ -135,7 +135,7 @@ function pullCouples(alpha: number) {
     for (const [a, b] of couples) {
         if (a.x === undefined || b.x === undefined) continue;
         const dx = b.x - a.x;
-        const gap = Math.abs(dx) - (halfWidth(a) + halfWidth(b) + rowGap() + PARTNER_SPACE);
+        const gap = Math.abs(dx) - (halfWidth(a) + halfWidth(b) + ROW_GAP + PARTNER_SPACE);
         if (gap <= 0) continue;
         const push = Math.sign(dx) * gap * COUPLE_PULL * alpha;
         a.vx = (a.vx ?? 0) + push;

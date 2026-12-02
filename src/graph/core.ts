@@ -1,11 +1,12 @@
-// Graph core: the ThreeForceGraph instance, person and marriage-node objects, the physics settings, shared types.
+// Graph core: the ThreeForceGraph instance, person and marriage-node objects, the physics settings, world sizes.
 //
 // What it does: defines how a person (sphere, name, badge, tag, path and line rings, halo), a union (marriage) node
 // and a link's travelling dots look; hands link building and placing to links.ts; configures the physics (charge
 // range, per-house depth pull, fast cooldown); and exposes helpers for the other files (boundNodes/boundLinks,
-// isShown, nameOf, disposeObject, approach, endId, setElbowLinks).
+// isShown, nameOf, disposeObject, setElbowLinks) and the world sizes they share (DEPTH, GEN_GAP, NAME_Y, TAG_Y).
 // Usage: every other file in src/graph/ builds on this one; graph.ts calls useTree() and re-exports graph, isShown and
-// Node. The row forces live in forces.ts, link geometry in links.ts.
+// Node (and GEN_GAP, for render/camera.ts). The row forces live in forces.ts, link geometry in links.ts; shared types
+// and pure helpers (approach, easeStep, endId) in graph-types.ts.
 // Notes: useTree() must run before graphData(). Per-object materials (not the library's shared ones) are essential,
 // because highlight.ts fades each object separately. The userData flags set here and in links.ts (isName, isTag,
 // isPathRing, isLineRing, isHalo, isUnion, isUnionRing, unionId, personId, isLinkLine, link) are read by highlight.ts,
@@ -25,6 +26,9 @@ import { linkGlow, linkLine, placeLink, useElbows } from "./links.ts";
 import type { Bound, Link, Node } from "./graph-types.ts";
 
 export const DEPTH = 240; // front-to-back spread of the house planes (world units)
+// Vertical gap between generations (world units). The same in 2D and 3D, so switching never moves rows; 110 (it was
+// 80) leaves 2D's right-angled connectors a long drop to each child, with its "son"/"daughter" label clear of names.
+export const GEN_GAP = 110;
 export const NAME_Y = 10; // centre of a person's name label above theirs: two lines, ~8.6 tall (names.ts grows it)
 export const TAG_Y = 17.5; // the "relative to" tag, just above the name (names.ts lifts it as the name grows)
 

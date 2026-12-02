@@ -18,7 +18,7 @@ import { bornYear, type Tree } from "../data/schema.ts";
 import { childLabel, parentLabel } from "../tree/family.ts";
 import { generations, type SiblingMode } from "../tree/generations.ts";
 import { rowOrder } from "../tree/row-order.ts";
-import { boundLinks, boundNodes, disposeObject, graph, isShown, markLayoutRunning, useTree } from "./core.ts";
+import { boundLinks, boundNodes, disposeObject, GEN_GAP, graph, isShown, markLayoutRunning, useTree } from "./core.ts";
 import { type Link, type Node } from "./graph-types.ts";
 import { drawnZ, stepFlat } from "./flat.ts";
 import { elbowLinks, laneOffset, linkResolution } from "./links.ts";
@@ -27,20 +27,16 @@ import { type RowEra, setGuides, stepGuides } from "./guides.ts";
 import { clearFocus, stepFades } from "./highlight.ts";
 import { declutter, fadeLabels, stepNames } from "./names.ts";
 import { setSiblings, siblings, updateSiblings } from "./siblings.ts";
-export { graph, isShown, layoutRunning } from "./core.ts";
+export { GEN_GAP, graph, isShown, layoutRunning } from "./core.ts";
 export { endId, type Link, type Node } from "./graph-types.ts";
 export { drawnZ, setFlat, setRightAngles } from "./flat.ts";
 export { generationRows, onRowPicked, setGuidesVisible } from "./guides.ts";
-export { type HighlightOptions, highlight, setFolded, setHoverLink } from "./highlight.ts";
+export { FADED, type HighlightOptions, highlight, setFolded, setHoverLink } from "./highlight.ts";
 export { setFoldBadges, setRelativeTags } from "./names.ts";
-
-// Vertical gap between generations (world units). The same in 2D and 3D, so switching never moves rows; 110 (it was
-// 80) leaves 2D's right-angled connectors a long drop to each child, with its "son"/"daughter" label clear of names.
-const GEN_GAP = 110;
 
 let rowOf = new Map<string, number>();
 let rowCount = 0;
-const MIN_FRAME_W = 120; // world units; a generation row is 110 apart
+const MIN_FRAME_W = 120; // world units; a generation row is GEN_GAP (110) apart
 const MIN_FRAME_H = 130;
 
 /** A person's generation row (0 = oldest) in the shown tree, and how many rows there are. */

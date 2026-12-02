@@ -47,7 +47,7 @@ const BELOW_BADGE = 8; // a parent's line starts under their house badge (it sit
 const ABOVE_NAME = 15.5; // a child's line ends above their name (two lines centred on NAME_Y)
 const BAR_DROP = 6; // the sibling bar sits just under the union, so the drop to each child is long (2D rows are
 
-// taller too, graph.ts GEN_GAP): its "son"/"daughter" label then sits clear of the names
+// taller too, core.ts GEN_GAP): its "son"/"daughter" label then sits clear of the names
 export const LANES = 4; // bar heights per row, so up to four neighbouring families' bars never coincide
 
 const LANE_GAP = 6; // world units between lanes (a row is 110; the union sits about 55 below its parents)

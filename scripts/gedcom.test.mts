@@ -8,6 +8,7 @@
 
 import assert from "node:assert/strict";
 import { parseGedcom } from "../src/data/gedcom.ts";
+import { DEFAULT_PALETTE } from "../src/render/palettes.ts";
 import { generations } from "../src/tree/generations.ts";
 import { relate } from "../src/tree/relationship.ts";
 
@@ -170,7 +171,7 @@ console.log("ok  GEDCOM import: 5.5.1, GEDCOM 7, adoption (PEDI, _FREL, FAMC), m
     for (let i = 0; i < n; i++)
         lines.push(`0 @I${i}@ INDI`, `1 NAME Person /Surname${String(i).padStart(2, "0")}/`, "1 SEX M");
     lines.push("0 TRLR");
-    const { tree } = parseGedcom(lines.join("\n"));
+    const { tree } = parseGedcom(lines.join("\n"), undefined, DEFAULT_PALETTE.importHouses);
     const colours = Object.values(tree.houseColors);
     assert.equal(colours.length, n, `${n} houses`);
     assert.equal(new Set(colours).size, n, "no two houses share a colour");

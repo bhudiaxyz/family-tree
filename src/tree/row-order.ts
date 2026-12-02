@@ -18,10 +18,11 @@ import type { Tree } from "../data/schema.ts";
 // and sisters scattered. So each row starts in family order: walk the tree from the oldest row down; a person is
 // placed with their spouses beside them, and each family's children are placed together, in the order of their
 // parents above, so a couple starts over its own children. A new group (not a spouse or sibling of the one before)
-// starts SEED_GROUP further along. Each row is then centred. The forces refine this; they don't have to find it.
+// starts GROUP_SPACE further along. Each row is then centred. The forces refine this; they don't have to find it.
 const SEED_STEP = 26; // world units between neighbours in a group
 
-const SEED_GROUP = 45; // extra space before a new group (matches GROUP_SPACE in graph/forces.ts)
+/** Extra space before a new group (world units), here and in graph/forces.ts's row spacing. */
+export const GROUP_SPACE = 45;
 
 // --- Fewer crossing links: reorder whole blocks along each row ----------------------------------------------------
 // The family walk above leaves some lines crossing: an in-law's parents sit wherever their own family put them, so the
@@ -50,7 +51,7 @@ export function rowOrder(t: Tree, gen: Map<string, number>): Map<string, number>
         if (x.has(id)) return;
         const row = gen.get(id)!;
         const at = next.get(row);
-        const pos = at === undefined ? 0 : at + (newGroup ? SEED_GROUP : 0);
+        const pos = at === undefined ? 0 : at + (newGroup ? GROUP_SPACE : 0);
         x.set(id, pos);
         blockOf.set(id, newGroup || at === undefined ? ++blocks : blocks);
         next.set(row, pos + SEED_STEP);
@@ -134,7 +135,7 @@ function sweepCrossings(t: Tree, gen: Map<string, number>, x: Map<string, number
         keyed.sort((a, b) => a.key - b.key || a.i - b.i);
         let pos = 0;
         keyed.forEach(({ members }, k) => {
-            if (k) pos += SEED_GROUP;
+            if (k) pos += GROUP_SPACE;
             for (const m of members) (x.set(m, pos), (pos += SEED_STEP));
             pos -= SEED_STEP;
         });

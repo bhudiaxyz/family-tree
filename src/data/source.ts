@@ -12,6 +12,7 @@
 // otherwise, and the layout, legend and search depend on the file's), and paged past PostgREST's row limit (1000 by
 // default). If Supabase is configured but fails, the error is shown (ui/sagas.ts), not hidden by falling back to the
 // static files, so the deployed site never silently mixes sources. The two file shapes are told apart by `members`.
+// listSagas() logs the source it read from to the console (console.info), for checking a deployment in DevTools.
 
 import {
     type Category,
@@ -131,7 +132,14 @@ const supabaseKey = import.meta.env?.VITE_SUPABASE_ANON_KEY as string | undefine
 const source: SagaSource = supabaseUrl && supabaseKey ? supabaseSource(supabaseUrl, supabaseKey) : staticSource;
 
 /** The sagas, in menu order: id and category. */
-export const listSagas = () => source.listSagas();
+export async function listSagas(): Promise<SagaIndexEntry[]> {
+    const list = await source.listSagas();
+    // For DevTools: which source the deployed site actually reads (the URL is already public in the bundle).
+    console.info(
+        `Family Tree: ${list.length} sagas from ${source === staticSource ? `static files (${base})` : `Supabase (${supabaseUrl})`}`
+    );
+    return list;
+}
 /** A saga's title, for the menu (the list has only ids). */
 export const sagaTitle = (entry: SagaIndexEntry) => source.sagaTitle(entry);
 /** Load a whole saga. Takes the manifest entry, because the static files' path includes the category. */
